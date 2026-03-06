@@ -7,9 +7,8 @@ module.exports = {
     'plugin:vue/vue3-essential',
     'eslint:recommended',
     '@vue/eslint-config-typescript',
-    '@vue/eslint-config-prettier',
+    '@vue/eslint-config-prettier'
   ],
-  // 小程序全局变量
   globals: {
     uni: true,
     wx: true,
@@ -21,25 +20,32 @@ module.exports = {
     App: true,
     Page: true,
     Component: true,
-    AnyObject: true,
+    AnyObject: true
   },
   parserOptions: {
-    ecmaVersion: 'latest',
+    ecmaVersion: 'latest'
   },
   rules: {
+    // 只使用 Prettier 进行格式化
     'prettier/prettier': [
       'warn',
       {
         singleQuote: true,
         semi: false,
-        printWidth: 100,
-        trailingComma: 'all',
+        printWidth: 80,
+        trailingComma: 'none',
         endOfLine: 'auto',
-      },
+        singleAttributePerLine: false,
+        bracketSpacing: true,
+        arrowParens: 'avoid',
+        vueIndentScriptAndStyle: false
+      }
     ],
+
+    // 其他 ESLint 规则
     'vue/multi-word-component-names': ['off'],
     'vue/no-setup-props-destructure': ['off'],
     'vue/no-deprecated-html-element-is': ['off'],
-    '@typescript-eslint/no-unused-vars': ['off'],
-  },
+    '@typescript-eslint/no-unused-vars': ['off']
+  }
 }

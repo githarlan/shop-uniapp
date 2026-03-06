@@ -41,7 +41,8 @@
     "tsc": "vue-tsc --noEmit --skipLibCheck",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore",
     "prepare": "husky install",
-    "lint-staged": "lint-staged"
+    "lint-staged": "lint-staged",
+    "format": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix --ignore-path .gitignore"
   },
   "lint-staged": {
     "*.{js,ts,vue}": [
@@ -80,18 +81,19 @@
     "@dcloudio/vite-plugin-uni": "3.0.0-4070620250821001",
     "@rushstack/eslint-patch": "^1.1.4",
     "@types/node": "^18.11.9",
+    "@types/wechat-miniprogram": "^3.4.10",
     "@uni-helper/uni-app-types": "1.0.0-alpha.6",
     "@uni-helper/uni-ui-types": "1.0.0-alpha.6",
     "@vue/eslint-config-prettier": "^7.0.0",
     "@vue/eslint-config-typescript": "^11.0.0",
     "@vue/runtime-core": "^3.5.20",
     "@vue/tsconfig": "^0.7.0",
-    "eslint": "^8.22.0",
+    "eslint": "^8.57.1",
     "eslint-plugin-vue": "^9.3.0",
     "husky": "^8.0.0",
     "lint-staged": "^13.0.3",
     "miniprogram-api-typings": "^4.0.5",
-    "prettier": "^2.7.1",
+    "prettier": "^2.8.8",
     "sass": "^1.56.1",
     "typescript": "^5.1.6",
     "vite": "^5.2.8",
