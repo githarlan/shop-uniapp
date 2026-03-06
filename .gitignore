@@ -17,9 +17,11 @@ dist
 .env.production
 .env.local
 
-# 构建后的manifest.json
+# 构建后的manifest.json（构建产物）
 manifest.json
 
-# 开发环境配置文件
+# 开发环境配置文件（包含敏感信息）
+.env.development
+.env.production
+.env.local
 src/config/app.config.js
-src/manifest.json
