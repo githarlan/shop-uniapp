@@ -57,48 +57,63 @@ const onRefresherrefresh = async () => {
   isTriggered.value = false
 }
 
-onLoad(() => {
-  getHomeBannerData()
-  getHomeCategoryData()
-  getHomeHotData()
+const isLoading = ref(false)
+onLoad(async () => {
+  isLoading.value = true
+  await Promise.all([
+    getHomeBannerData(),
+    getHomeCategoryData(),
+    getHomeHotData()
+  ])
+  isLoading.value = false
 })
 </script>
 
 <template>
-  <!-- 自定义导航栏 -->
-  <CustomNavbar />
-  <!-- 滚动区域 -->
-  <scroll-view
-    refresher-enabled
-    @refresherrefresh="onRefresherrefresh"
-    :refresher-triggered="isTriggered"
-    @scrolltolower="onScrolltolower"
-    class="scroll-view"
-    scroll-y
-  >
-    <!-- 骨架屏 -->
-    <PageSkeleton v-if="!bannerList.length" />
+  <view class="page-container">
+    <!-- 自定义导航栏 -->
+    <CustomNavbar />
+    <!-- 滚动区域 -->
+    <scroll-view
+      refresher-enabled
+      @refresherrefresh="onRefresherrefresh"
+      :refresher-triggered="isTriggered"
+      @scrolltolower="onScrolltolower"
+      class="scroll-view"
+      scroll-y
+    >
+      <!-- 骨架屏 -->
+      <PageSkeleton v-if="isLoading" />
 
-    <template v-else>
-      <!-- 轮播图 -->
-      <XtxSwiper :list="bannerList" />
-      <!-- 分类导航 -->
-      <CategoryPanel :list="categoryList" />
-      <!-- 热门推荐 -->
-      <HotPanel :list="hotList" />
-      <!-- 猜你喜欢 -->
-      <XtxGuess ref="guessRef" />
-    </template>
-  </scroll-view>
+      <template v-else>
+        <!-- 轮播图 -->
+        <XtxSwiper :list="bannerList" />
+        <!-- 分类导航 -->
+        <CategoryPanel :list="categoryList" />
+        <!-- 热门推荐 -->
+        <HotPanel :list="hotList" />
+        <!-- 猜你喜欢 -->
+        <XtxGuess ref="guessRef" />
+      </template>
+    </scroll-view>
+  </view>
 </template>
 
 <style lang="scss">
 page {
   background-color: #f7f7f7;
+  height: 100vh;
+  overflow: hidden;
+}
+
+.page-container {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
 
 .scroll-view {
-  height: 100vh;
+  flex: 1;
   overflow: auto;
 }
 </style>

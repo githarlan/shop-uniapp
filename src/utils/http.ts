@@ -7,8 +7,10 @@ import { useMemberStore } from '@/stores'
 //    1.非http开头需拼接地址
 //    2.请求超时
 //    3.添加小程序端请求头标识4.添加token 请求头标识
-
-const baseURL = 'https://pcapi-xiaotuxian-front-devtest.itheima.net'
+//    https://pcapi-xiaotuxian-front-devtest.itheima.net
+const baseURL = import.meta.env.DEV
+  ? 'http://localhost:6060/api'
+  : 'https://tian.ntotl.cn/api'
 
 // 添加拦截器
 const httpInterceptor = {

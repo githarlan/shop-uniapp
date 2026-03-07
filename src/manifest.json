@@ -52,11 +52,13 @@
   /* 小程序特有相关 */
   "mp-weixin": {
     // 微信小程序appid，由微信公众平台分配
-    "appid": "wx5f247cef76808b6f",
+    "appid": "wxc8886f852c4a934a",
     "setting": {
       "urlCheck": false
     },
-    "usingComponents": true
+    "usingComponents": true,
+    // 核心：开启组件按需注入（必须加）
+    "lazyCodeLoading": "requiredComponents"
   },
   "mp-alipay": {
     "usingComponents": true

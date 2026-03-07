@@ -13,9 +13,9 @@ const onImageLoad = (e: any) => {
 
 // 获取安全的图片URL（HTTP自动转HTTPS）
 const getSafeImageUrl = (url: string) => {
-  if (url.startsWith('http://')) {
-    return url.replace('http://', 'https://')
-  }
+  // if (url.startsWith('http://')) {
+  //   return url.replace('http://', 'https://')
+  // }
   return url
 }
 

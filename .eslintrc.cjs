@@ -9,6 +9,24 @@ module.exports = {
     '@vue/eslint-config-typescript',
     '@vue/eslint-config-prettier'
   ],
+  // 为不同文件类型配置环境
+  overrides: [
+    {
+      files: ['scripts/**/*.js'],
+      env: {
+        node: true // 为scripts目录下的JS文件启用Node.js环境
+      },
+      rules: {
+        '@typescript-eslint/no-var-requires': 'off' // 允许使用require
+      }
+    },
+    {
+      files: ['src/config/**/*.js'],
+      env: {
+        node: true // 为配置文件启用Node.js环境
+      }
+    }
+  ],
   globals: {
     uni: true,
     wx: true,
