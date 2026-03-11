@@ -34,8 +34,8 @@ const { safeAreaInsets } = uni.getSystemInfoSync()
     padding-left: 30rpx;
     padding-top: 20rpx;
     .logo-image {
-      width: 166rpx;
-      height: 39rpx;
+      width: 192rpx;
+      height: 57rpx;
     }
     .logo-text {
       flex: 1;
