@@ -1,18 +1,41 @@
 <script setup lang="ts">
+import { postLoginWxMinAPI, postLoginWxMinSimpleAPI } from '@/api/login/login'
+import { useMemberStore } from '@/stores'
+import type { LoginResult } from '@/types/login/member'
 import { onLoad } from '@dcloudio/uni-app'
 
 // 获取 code 登录凭证
 let code = ''
-
-// 获取用户手机号码
-const onGetphonenumber: UniHelper.ButtonOnGetphonenumber = ev => {
-  console.log(ev)
-}
-
 onLoad(async () => {
   const res = await wx.login()
   code = res.code
 })
+
+// 获取用户手机号码（企业中写法）
+const onGetphonenumber: UniHelper.ButtonOnGetphonenumber = async ev => {
+  const encryptedData = ev.detail.encryptedData!
+  const iv = ev.detail.iv!
+  const res = await postLoginWxMinAPI({ code, encryptedData, iv })
+  loginSuccess(res.result)
+}
+
+// 模拟手机号码快捷登录（开发练习）
+const onGetphonenumberSimple = async () => {
+  const res = await postLoginWxMinSimpleAPI('13123456789')
+  loginSuccess(res.result)
+}
+
+const loginSuccess = (profile: LoginResult) => {
+  // 保存会员信息
+  const memberStore = useMemberStore()
+  memberStore.setProfile(profile)
+  // 成功提示
+  uni.showToast({ icon: 'success', title: '登录成功' })
+  setTimeout(() => {
+    // 页面跳转
+    uni.switchTab({ url: '/pages/my/my' })
+  }, 500)
+}
 </script>
 
 <template>
@@ -27,7 +50,11 @@ onLoad(async () => {
       <!-- <button class="button phone">登录</button> -->
 
       <!-- 小程序端授权登录 -->
-      <button class="button phone">
+      <button
+        class="button phone"
+        open-type="getPhoneNumber"
+        @getphonenumber="onGetphonenumberSimple"
+      >
         <text class="icon icon-phone"></text>
         手机号快捷登录
       </button>
