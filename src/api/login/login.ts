@@ -1,6 +1,6 @@
 // src/services/login.ts
 
-import type { LoginResult } from '@/types/login/member'
+import type { LoginResult } from '@/types/member/member'
 import { http } from '@/utils/http'
 
 type LoginParams = {
