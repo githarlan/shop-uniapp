@@ -1,5 +1,6 @@
 import { http } from '@/utils/http'
 import type { GoodsResult } from '@/types/goods/goods'
+import type { AddressItem } from '@/types/address/address'
 
 /**
  * 商品详情

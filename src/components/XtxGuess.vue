@@ -13,22 +13,48 @@ const pageParams: Required<PageParams> = {
 const guessList = ref<GuessItem[]>([])
 // 已结束标记
 const finish = ref(false)
+// 请求锁，防止重复请求
+const loading = ref(false)
 // 获取猜你喜欢数据
 const getHomeGoodsGuessLikeData = async () => {
-  // 退出分页判断
-  if (finish.value === true) {
-    return uni.showToast({ icon: 'none', title: '没有更多数据~' })
+  // 防止重复请求
+  if (loading.value || finish.value) {
+    return
   }
-  const res = await getHomeGoodsGuessLikeAPI(pageParams)
 
-  // 数组追加
-  guessList.value.push(...res.result.items)
-  // 分页条件
-  if (pageParams.page < res.result.pages) {
-    // 页码累加
-    pageParams.page++
-  } else {
-    finish.value = true
+  // 设置请求锁
+  loading.value = true
+
+  try {
+    const res = await getHomeGoodsGuessLikeAPI(pageParams)
+
+    // 检查是否没有数据
+    if (!res.result.items || res.result.items.length === 0) {
+      finish.value = true
+      uni.showToast({ icon: 'none', title: '没有更多数据~' })
+      return
+    }
+
+    // 数组追加（去重处理）
+    const newItems = res.result.items.filter(
+      newItem =>
+        !guessList.value.some(existingItem => existingItem.id === newItem.id)
+    )
+    guessList.value.push(...newItems)
+
+    // 分页条件判断
+    if (pageParams.page >= res.result.pages) {
+      finish.value = true
+    } else {
+      // 页码累加（在下次请求前）
+      pageParams.page++
+    }
+  } catch (error) {
+    console.error('获取猜你喜欢数据失败:', error)
+    uni.showToast({ icon: 'none', title: '加载失败' })
+  } finally {
+    // 释放请求锁
+    loading.value = false
   }
 }
 // 重置数据
