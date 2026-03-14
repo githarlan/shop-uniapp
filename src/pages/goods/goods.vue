@@ -7,9 +7,10 @@ import AddressPanel from '@/pages/goods/components/AddressPanel.vue'
 import ServicePanel from '@/pages/goods/components/ServicePanel.vue'
 import type {
   SkuPopupLocaldata,
-  SkuPopupInstance
+  SkuPopupInstance,
+  SkuPopupEvent
 } from '@/components/vk-data-goods-sku-popup/vk-data-goods-sku-popup'
-import VkDataGoodsSkuPopup from '@/components/vk-data-goods-sku-popup/vk-data-goods-sku-popup.vue'
+import { postMemberCartAPI } from '@/api/cart/cart'
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
@@ -102,6 +103,13 @@ const openPopup = (name: typeof popupName.value) => {
   popupName.value = name
   popup.value?.open()
 }
+
+// 加入购物车事件
+const onAddCart = async (ev: SkuPopupEvent) => {
+  await postMemberCartAPI({ skuId: ev._id, count: ev.buy_num })
+  uni.showToast({ title: '添加成功' })
+  isShowSku.value = false
+}
 </script>
 
 <template>
@@ -118,6 +126,7 @@ const openPopup = (name: typeof popupName.value) => {
       borderColor: '#27BA9B',
       backgroundColor: '#E9F8F5'
     }"
+    @add-cart="onAddCart"
   />
 
   <scroll-view scroll-y class="viewport">
@@ -225,13 +234,18 @@ const openPopup = (name: typeof popupName.value) => {
       <button class="icons-button" open-type="contact">
         <text class="icon-handset"></text>客服
       </button>
-      <navigator class="icons-button"
+      <navigator
+        class="icons-button"
+        :url="'/pages/cart/cart2'"
+        open-type="navigate"
         ><text class="icon-cart"></text>购物车</navigator
       >
     </view>
     <view class="buttons">
-      <view class="addcart"> 加入购物车 </view>
-      <view class="payment"> 立即购买 </view>
+      <view class="addcart" @tap="openSkuPopup(SkuMode.Cart)">
+        加入购物车
+      </view>
+      <view class="payment" @tap="openSkuPopup(SkuMode.Buy)"> 立即购买 </view>
     </view>
   </view>
 
