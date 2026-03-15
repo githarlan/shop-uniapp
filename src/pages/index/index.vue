@@ -14,6 +14,7 @@ import PageSkeleton from './components/PageSkeleton.vue'
 import HotPanel from './components/HotPanel.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
+import { getSearchAPI } from '@/api/search/search'
 
 const bannerList = ref<BannerItem[]>([])
 const categoryList = ref<CategoryItem[]>([])
@@ -58,6 +59,13 @@ const onRefresherrefresh = async () => {
 }
 
 const isLoading = ref(false)
+const getSearchData = async () => {
+  const res = await getSearchAPI({
+    page: 1,
+    pageSize: 10
+  })
+}
+
 onLoad(async () => {
   isLoading.value = true
   await Promise.all([
@@ -66,6 +74,7 @@ onLoad(async () => {
     getHomeHotData()
   ])
   isLoading.value = false
+  // getSearchData()
 })
 </script>
 
