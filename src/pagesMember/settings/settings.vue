@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useMemberStore } from '@/stores'
+import { useAddressStore } from '@/stores/modules/address'
 
 const memberStore = useMemberStore()
+const addressStore = useAddressStore()
+
 // 退出登录
 const onLogout = () => {
   // 模态弹窗
@@ -11,6 +14,8 @@ const onLogout = () => {
       if (res.confirm) {
         // 清理用户信息
         memberStore.clearProfile()
+        // 清除选中的地址
+        addressStore.clearSelectedAddress()
         // 返回上一页
         uni.navigateBack()
       }

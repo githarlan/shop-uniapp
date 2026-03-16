@@ -11,11 +11,16 @@ import type {
   SkuPopupEvent
 } from '@/components/vk-data-goods-sku-popup/vk-data-goods-sku-popup'
 import { postMemberCartAPI } from '@/api/cart/cart'
+import type { AddressItem } from '@/types/address/address'
+import { useAddressStore } from '@/stores/modules/address'
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
 
-// 接收页面参数
+// 地址存储
+const addressStore = useAddressStore()
+
+// 页面参数
 const query = defineProps<{
   id: string
 }>()
@@ -104,6 +109,15 @@ const openPopup = (name: typeof popupName.value) => {
   popup.value?.open()
 }
 
+// 地址显示文本
+const selectAddressText = computed(() => {
+  const selectedAddress = addressStore.selectedAddress
+  if (selectedAddress) {
+    return `${selectedAddress.fullLocation} ${selectedAddress.address}`
+  }
+  return '请选择收获地址'
+})
+
 // 加入购物车事件
 const onAddCart = async (ev: SkuPopupEvent) => {
   await postMemberCartAPI({ skuId: ev._id, count: ev.buy_num })
@@ -116,6 +130,14 @@ const onBuyNow = (ev: SkuPopupEvent) => {
   uni.navigateTo({
     url: `/pagesOrder/create/create?skuId=${ev._id}&count=${ev.buy_num}`
   })
+}
+
+// 地址选择处理
+const onAddressSelect = (address: AddressItem) => {
+  // 更新地址显示文本
+  if (address) {
+    addressStore.changeSelectedAddress(address)
+  }
 }
 </script>
 
@@ -172,7 +194,7 @@ const onBuyNow = (ev: SkuPopupEvent) => {
         </view>
         <view @tap="openPopup('address')" class="item arrow">
           <text class="label">送至</text>
-          <text class="text ellipsis"> 请选择收获地址 </text>
+          <text class="text ellipsis"> {{ selectAddressText }} </text>
         </view>
         <view @tap="openPopup('service')" class="item arrow">
           <text class="label">服务</text>
@@ -259,7 +281,11 @@ const onBuyNow = (ev: SkuPopupEvent) => {
 
   <!-- uni-ui 弹出层 -->
   <uni-popup ref="popup" type="bottom" background-color="#fff">
-    <AddressPanel v-if="popupName === 'address'" @close="popup?.close()" />
+    <AddressPanel
+      v-if="popupName === 'address'"
+      @close="popup?.close()"
+      @select="onAddressSelect"
+    />
     <ServicePanel v-if="popupName === 'service'" @close="popup?.close()" />
   </uni-popup>
 </template>
