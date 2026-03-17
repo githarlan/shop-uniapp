@@ -1,10 +1,15 @@
 <script setup lang="ts">
 import { OrderState } from '@/api/order/constants'
 import { orderStateList } from '@/api/order/constants'
-import { getMemberOrderAPI } from '@/api/order/order'
+import {
+  getMemberOrderAPI,
+  putMemberOrderReceiptByIdAPI,
+  deleteMemberOrderAPI
+} from '@/api/order/order'
 import type { OrderItem } from '@/types/order/order'
 import type { OrderListParams } from '@/types/order/order'
 import { onMounted, ref } from 'vue'
+import { getPayMockAPI, getPayWxPayMiniPayAPI } from '@/api/pay/pay'
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
@@ -26,6 +31,7 @@ const orderList = ref<OrderItem[]>([])
 const loading = ref(false)
 const finished = ref(false)
 const refreshing = ref(false)
+const updated = ref(false)
 
 // 获取订单列表数据
 const getMemberOrderData = async () => {
@@ -37,6 +43,11 @@ const getMemberOrderData = async () => {
       // 下拉刷新：清空数据，重新加载
       orderList.value = res.result.items
       refreshing.value = false
+    } else if (updated.value) {
+      // 数据更新：刷新当前页数据
+      queryParams.value.page = 1
+      orderList.value = res.result.items
+      updated.value = false
     } else {
       // 上拉加载更多：追加数据
       orderList.value = [...orderList.value, ...res.result.items]
@@ -50,6 +61,51 @@ const getMemberOrderData = async () => {
   } finally {
     loading.value = false
   }
+}
+
+// 确认收货
+const onOrderConfirm = async (orderId: string) => {
+  // 二次确认弹窗
+  uni.showModal({
+    content: '为保障您的权益，请收到货并确认无误后，再确认收货',
+    success: async success => {
+      if (success.confirm) {
+        const res = await putMemberOrderReceiptByIdAPI(orderId)
+        // 静默更新数据，不显示刷新动画
+        updated.value = true
+        getMemberOrderData()
+      }
+    }
+  })
+}
+// 删除订单
+const onOrderDelete = async (orderId: string) => {
+  // 二次确认弹窗
+  uni.showModal({
+    content: '确认删除该订单吗？',
+    success: async success => {
+      if (success.confirm) {
+        const res = await deleteMemberOrderAPI({ ids: [orderId] })
+        updated.value = true
+        getMemberOrderData()
+      }
+    }
+  })
+}
+
+// 订单支付
+const onOrderPay = async (orderId: string) => {
+  // 通过环境变量区分开发环境
+  if (import.meta.env.DEV) {
+    // 开发环境：模拟支付，修改订单状态为已支付
+    await getPayMockAPI({ orderId })
+  } else {
+    // 生产环境：获取支付参数 + 发起微信支付
+    const res = await getPayWxPayMiniPayAPI({ orderId })
+    await wx.requestPayment(res.result)
+  }
+  // 关闭当前页，再跳转支付结果页
+  uni.redirectTo({ url: `/pagesOrder/payment/payment?id=${orderId}` })
 }
 
 // 上拉加载更多
@@ -73,7 +129,14 @@ onMounted(() => {
 </script>
 
 <template>
-  <scroll-view scroll-y class="orders">
+  <scroll-view
+    scroll-y
+    class="orders"
+    refresher-enabled
+    :refresher-triggered="refreshing"
+    @refresherrefresh="onRefresh"
+    @scrolltolower="onLoadMore"
+  >
     <view class="card" v-for="order in orderList" :key="order.id">
       <!-- 订单信息 -->
       <view class="status">
@@ -84,6 +147,7 @@ onMounted(() => {
         <text
           v-if="order.orderState >= OrderState.DaiPingJia"
           class="icon-delete"
+          @tap="onOrderDelete(order.id)"
         ></text>
       </view>
       <!-- 商品信息，点击商品跳转到订单详情，不是商品详情 -->
@@ -114,12 +178,14 @@ onMounted(() => {
       <view class="action">
         <!-- 待付款状态：显示去支付按钮 -->
         <template v-if="order.orderState === OrderState.DaiFuKuan">
-          <view class="button primary">去支付</view>
+          <view class="button primary" @click="onOrderPay(order.id)"
+            >去支付</view
+          >
         </template>
         <template v-else>
           <navigator
             class="button secondary"
-            :url="`/pagesOrder/create/create?orderId=id`"
+            :url="`/pagesOrder/create/create?orderId=${order.id}`"
             hover-class="none"
           >
             再次购买
@@ -128,6 +194,7 @@ onMounted(() => {
           <view
             v-if="order.orderState === OrderState.DaiShouHuo"
             class="button primary"
+            @click="onOrderConfirm(order.id)"
             >确认收货</view
           >
         </template>
@@ -138,7 +205,9 @@ onMounted(() => {
       class="loading-text"
       :style="{ paddingBottom: safeAreaInsets?.bottom + 'px' }"
     >
-      {{ true ? '没有更多数据~' : '正在加载...' }}
+      {{
+        loading ? '正在加载...' : finished ? '没有更多数据~' : '上拉加载更多'
+      }}
     </view>
   </scroll-view>
 </template>
