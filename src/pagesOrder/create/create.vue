@@ -3,7 +3,8 @@ import { computed, ref } from 'vue'
 import {
   getMemberOrderPreAPI,
   getMemberOrderPreNowAPI,
-  postMemberOrderAPI
+  postMemberOrderAPI,
+  getMemberOrderRepurchaseByIdAPI
 } from '@/api/order/order'
 import { onLoad } from '@dcloudio/uni-app'
 
@@ -17,6 +18,7 @@ const { safeAreaInsets } = uni.getSystemInfoSync()
 const query = defineProps<{
   skuId?: string
   count?: string
+  orderId?: string
 }>()
 
 // 获取订单信息
@@ -29,6 +31,10 @@ const getMemberOrderPreData = async () => {
       count: query.count,
       skuId: query.skuId
     })
+    orderPre.value = res.result
+  } else if (query.orderId) {
+    // 调用再次购买 API
+    const res = await getMemberOrderRepurchaseByIdAPI(query.orderId)
     orderPre.value = res.result
   } else {
     // 调用预付订单 API
@@ -74,7 +80,10 @@ const onOrderSubmit = async () => {
     addressId: selecteAddress.value?.id,
     buyerMessage: buyerMessage.value,
     deliveryTimeType: activeDelivery.value.type,
-    goods: orderPre.value!.goods.map(v => ({ count: v.count, skuId: v.skuId })),
+    goods: orderPre.value!.goods.map(v => ({
+      count: v.count,
+      skuId: v.skuId
+    })),
     payChannel: 2,
     payType: 1
   })
@@ -117,7 +126,7 @@ onLoad(() => {
     <!-- 商品信息 -->
     <view class="goods">
       <navigator
-        v-for="item in orderPre!.goods"
+        v-for="item in orderPre?.goods"
         :key="item.skuId"
         :url="`/pages/goods/goods?id=${item.skuId}`"
         class="item"
