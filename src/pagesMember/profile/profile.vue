@@ -161,29 +161,52 @@ const onAvatarChange = () => {
         path: tempFilePath
       })
 
-      // 强制清除图片缓存并触发更新
-      profile.value = { ...profile.value!, avatar: '' }
+      // 在 H5 环境下，需要将图片转换为 base64 格式
+      // 创建一个 FileReader 来读取图片数据
+      const reader = new FileReader()
 
-      // 使用setTimeout确保DOM更新
-      setTimeout(() => {
-        // 更新头像数据（创建新对象触发响应式更新）
-        profile.value = { ...profile.value!, avatar: tempFilePath }
-        // 更新 Store 头像
-        memberStore.profile = {
-          ...memberStore.profile!,
-          avatar: tempFilePath
-        }
+      // 由于 uni.chooseImage 返回的是 blob URL，我们需要先获取实际的 File 对象
+      fetch(tempFilePath)
+        .then(response => response.blob())
+        .then(blob => {
+          return new Promise<string>((resolve, reject) => {
+            reader.onload = () => {
+              const base64Data = reader.result as string
+              resolve(base64Data)
+            }
+            reader.onerror = reject
+            reader.readAsDataURL(blob)
+          })
+        })
+        .then(base64Data => {
+          // 强制清除图片缓存并触发更新
+          profile.value = { ...profile.value!, avatar: '' }
 
-        // 使用用户ID作为key存储头像到本地
-        if (memberStore.profile?.id) {
-          uni.setStorageSync(
-            `user_avatar_${memberStore.profile.id}`,
-            tempFilePath
-          )
-        }
+          // 使用setTimeout确保DOM更新
+          setTimeout(() => {
+            // 更新头像数据（创建新对象触发响应式更新）
+            profile.value = { ...profile.value!, avatar: base64Data }
+            // 更新 Store 头像
+            memberStore.profile = {
+              ...memberStore.profile!,
+              avatar: base64Data
+            }
 
-        uni.showToast({ icon: 'success', title: '头像更新成功' })
-      }, 100)
+            // 使用用户ID作为key存储头像到本地
+            if (memberStore.profile?.id) {
+              uni.setStorageSync(
+                `user_avatar_${memberStore.profile.id}`,
+                base64Data
+              )
+            }
+
+            uni.showToast({ icon: 'success', title: '头像更新成功' })
+          }, 100)
+        })
+        .catch(error => {
+          console.error('图片转换失败:', error)
+          uni.showToast({ icon: 'error', title: '图片处理失败' })
+        })
     },
     fail: () => {
       uni.showToast({ icon: 'error', title: '选择图片失败' })

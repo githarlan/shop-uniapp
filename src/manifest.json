@@ -54,6 +54,13 @@
     "router": {
       "base": "./",
       "mode": "hash"
+    },
+    "publicPath": "./",
+    "staticDirectory": "", // 清空静态资源目录，适配 Vite 配置
+    "optimization": {
+      "treeShaking": {
+        "enable": true
+      }
     }
   },
   /* 小程序特有相关 */

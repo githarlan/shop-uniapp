@@ -26,7 +26,7 @@
     "build:app-android": "node scripts/replace-env.js && uni build -p app-android",
     "build:app-ios": "node scripts/replace-env.js && uni build -p app-ios",
     "build:custom": "node scripts/replace-env.js && uni build -p",
-    "build:h5": "node scripts/replace-env.js && uni build",
+    "build:h5": "node scripts/build-h5.js",
     "build:h5:ssr": "node scripts/replace-env.js && uni build --ssr",
     "build:mp-alipay": "node scripts/replace-env.js && uni build -p mp-alipay",
     "build:mp-baidu": "node scripts/replace-env.js && uni build -p mp-baidu",
@@ -80,6 +80,8 @@
     "@dcloudio/uni-vue-devtools": "3.0.0-alpha-3080220230511001",
     "@dcloudio/vite-plugin-uni": "3.0.0-4070620250821001",
     "@rushstack/eslint-patch": "^1.1.4",
+    "@types/fs-extra": "^11.0.4",
+    "@types/glob": "^9.0.0",
     "@types/node": "^18.11.9",
     "@types/wechat-miniprogram": "^3.4.10",
     "@uni-helper/uni-app-types": "1.0.0-alpha.6",
@@ -90,6 +92,8 @@
     "@vue/tsconfig": "^0.7.0",
     "eslint": "^8.57.1",
     "eslint-plugin-vue": "^9.3.0",
+    "fs-extra": "^11.3.4",
+    "glob": "^13.0.6",
     "husky": "^8.0.0",
     "lint-staged": "^13.0.3",
     "miniprogram-api-typings": "^4.0.5",
@@ -97,6 +101,7 @@
     "sass": "^1.56.1",
     "typescript": "^5.1.6",
     "vite": "^5.2.8",
+    "vite-plugin-compression": "0.5.1",
     "vue-tsc": "^1.8.8"
   }
 }
