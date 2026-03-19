@@ -67,11 +67,7 @@ const moveJsAndCompressedFilesPlugin = () => ({
 
 export default defineConfig({
   plugins: [
-    uni({
-      manifest: {
-        file: path.resolve(__dirname, 'src/manifest.json')
-      }
-    }),
+    uni(),
     // H5 开启 gzip + brotli 压缩
     isH5 &&
       viteCompression({
@@ -115,6 +111,7 @@ export default defineConfig({
       output: {
         // CSS/图片等静态资源分类（不受 uniapp 影响）
         assetFileNames: assetInfo => {
+          if (!assetInfo.name) return 'static/others/[name]-[hash][extname]'
           const ext = path.extname(assetInfo.name).toLowerCase()
           if (/\.(css|less|scss)$/.test(ext))
             return 'css/[name]-[hash][extname]'
