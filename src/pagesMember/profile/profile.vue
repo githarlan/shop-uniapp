@@ -57,6 +57,7 @@ const getMemberProfileData = async () => {
 // 修改头像（本地存储版本）
 
 const onAvatarChange = () => {
+  // #ifdef MP-WEIXIN
   // 调用拍照/选择图片
   uni.chooseMedia({
     // 文件个数
@@ -139,6 +140,144 @@ const onAvatarChange = () => {
       uni.showToast({ icon: 'error', title: '选择图片失败' })
     }
   })
+  // #endif
+
+  // #ifdef H5
+  // 调用拍照/选择图片
+  uni.chooseImage({
+    // 文件个数
+    count: 1,
+    // 文件类型
+    sizeType: ['original', 'compressed'],
+    // 来源
+    sourceType: ['album', 'camera'],
+    success: res => {
+      // 本地临时路径
+      const { tempFilePaths } = res
+      const tempFilePath = tempFilePaths[0]
+
+      // 调试信息
+      console.log('图片选择成功:', {
+        path: tempFilePath
+      })
+
+      // 强制清除图片缓存并触发更新
+      profile.value = { ...profile.value!, avatar: '' }
+
+      // 使用setTimeout确保DOM更新
+      setTimeout(() => {
+        // 更新头像数据（创建新对象触发响应式更新）
+        profile.value = { ...profile.value!, avatar: tempFilePath }
+        // 更新 Store 头像
+        memberStore.profile = {
+          ...memberStore.profile!,
+          avatar: tempFilePath
+        }
+
+        // 使用用户ID作为key存储头像到本地
+        if (memberStore.profile?.id) {
+          uni.setStorageSync(
+            `user_avatar_${memberStore.profile.id}`,
+            tempFilePath
+          )
+        }
+
+        uni.showToast({ icon: 'success', title: '头像更新成功' })
+      }, 100)
+    },
+    fail: () => {
+      uni.showToast({ icon: 'error', title: '选择图片失败' })
+    }
+  })
+  // #endif
+
+  // #ifdef APP-PLUS
+  // 调用拍照/选择图片
+  uni.chooseImage({
+    // 文件个数
+    count: 1,
+    // 文件类型
+    sizeType: ['original', 'compressed'],
+    // 来源
+    sourceType: ['album', 'camera'],
+    success: res => {
+      // 本地临时路径
+      const { tempFilePaths } = res
+      const tempFilePath = tempFilePaths[0]
+
+      // 先尝试直接使用原图，如果失败再尝试压缩
+      const processImage = (
+        imagePath: string,
+        isCompressed: boolean = false
+      ) => {
+        uni.getFileSystemManager().readFile({
+          filePath: imagePath,
+          encoding: 'base64',
+          success: readRes => {
+            const base64Data = `data:image/jpeg;base64,${readRes.data}`
+
+            // 调试信息
+            console.log('图片处理成功:', {
+              isCompressed,
+              dataLength: base64Data.length,
+              path: imagePath
+            })
+
+            // 强制清除图片缓存并触发更新
+            profile.value = { ...profile.value!, avatar: '' }
+
+            // 使用setTimeout确保DOM更新
+            setTimeout(() => {
+              // 更新头像数据（创建新对象触发响应式更新）
+              profile.value = { ...profile.value!, avatar: base64Data }
+              // 更新 Store 头像
+              memberStore.profile = {
+                ...memberStore.profile!,
+                avatar: base64Data
+              }
+
+              // 使用用户ID作为key存储头像到本地
+              if (memberStore.profile?.id) {
+                uni.setStorageSync(
+                  `user_avatar_${memberStore.profile.id}`,
+                  base64Data
+                )
+              }
+
+              uni.showToast({ icon: 'success', title: '头像更新成功' })
+            }, 100)
+          },
+          fail: readErr => {
+            console.error('图片读取失败:', readErr)
+
+            // 如果读取失败且未压缩过，尝试压缩
+            if (!isCompressed) {
+              uni.compressImage({
+                src: tempFilePath,
+                quality: 70,
+                success: compressRes => {
+                  processImage(compressRes.tempFilePath, true)
+                },
+                fail: compressErr => {
+                  console.error('图片压缩失败:', compressErr)
+                  uni.showToast({ icon: 'error', title: '图片处理失败' })
+                }
+              })
+            } else {
+              uni.showToast({ icon: 'error', title: '头像读取失败' })
+            }
+          }
+        })
+      }
+
+      // 先尝试直接处理原图
+      processImage(tempFilePath)
+    },
+    fail: () => {
+      uni.showToast({ icon: 'error', title: '选择图片失败' })
+    }
+  })
+  // #endif
 }
 
 // 修改性别

@@ -1,5 +1,5 @@
 {
-  "name": "小兔鲜儿",
+  "name": "天天佳惠",
   // 应用标识，由 DCloud 云端分配（ios, android 都需要）
   "appid": "",
   "description": "",
@@ -49,6 +49,13 @@
   },
   /* 快应用特有相关 */
   "quickapp": {},
+  /* h5特有相关 */
+  "h5": {
+    "router": {
+      "base": "./",
+      "mode": "hash"
+    }
+  },
   /* 小程序特有相关 */
   "mp-weixin": {
     // 微信小程序appid，由微信公众平台分配

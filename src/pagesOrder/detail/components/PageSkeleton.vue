@@ -156,6 +156,7 @@
 </template>
 
 <style lang="scss">
+@import './styles/detail.scss';
 .sk-transparent {
   color: transparent !important;
 }

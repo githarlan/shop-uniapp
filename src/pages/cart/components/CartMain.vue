@@ -6,6 +6,7 @@ import {
   putMemberCartBySkuIdAPI,
   putMemberCartSelectedAPI
 } from '@/api/cart/cart'
+import type { XtxGuessInstance } from '@/types/components'
 import type { InputNumberBoxEvent } from '@/components/vk-data-input-number-box/vk-data-input-number-box'
 import type { CartItem } from '@/types/cart/cart'
 import { onShow } from '@dcloudio/uni-app'
@@ -103,10 +104,15 @@ const gotoPayment = () => {
   // 跳转到结算页
   uni.navigateTo({ url: '/pagesOrder/create/create' })
 }
+const guessRef = ref<XtxGuessInstance>()
+// 滚动触底事件
+const onScrolltolower = () => {
+  guessRef.value?.getMore()
+}
 </script>
 
 <template>
-  <scroll-view scroll-y class="scroll-view">
+  <scroll-view scroll-y class="scroll-view" @scrolltolower="onScrolltolower">
     <!-- 已登录: 显示购物车 -->
     <template v-if="memberStore.profile">
       <!-- 购物车列表 -->

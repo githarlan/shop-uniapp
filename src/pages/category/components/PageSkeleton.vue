@@ -239,6 +239,8 @@
 </template>
 
 <style lang="scss">
+@import '@/components/styles/XtxSwiper.scss';
+@import './styles/category.scss';
 .sk-transparent {
   color: transparent !important;
 }

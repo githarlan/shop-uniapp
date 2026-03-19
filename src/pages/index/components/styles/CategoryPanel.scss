@@ -1,0 +1,29 @@
+/* 前台类目 */
+.category {
+  margin: 20rpx 0 0;
+  padding: 10rpx 0;
+  display: flex;
+  flex-wrap: wrap;
+  min-height: 328rpx;
+
+  .navigator-item,
+  .category-item {
+    width: 150rpx;
+    box-sizing: border-box;
+    :deep(a) {
+      display: flex !important;
+      justify-content: center;
+      flex-direction: column !important;
+      align-items: center !important;
+    }
+
+    .icon {
+      width: 100rpx;
+      height: 100rpx;
+    }
+    .text {
+      font-size: 26rpx;
+      color: #666;
+    }
+  }
+}

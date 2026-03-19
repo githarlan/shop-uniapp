@@ -42,7 +42,8 @@
   // 配置语言的文件关联
   "files.associations": {
     "pages.json": "jsonc", // pages.json 可以写注释
-    "manifest.json": "jsonc" // manifest.json 可以写注释
+    "manifest.json": "jsonc", // manifest.json 可以写注释
+    "*.scss": "scss"
   },
   // uniapp 选择创建的模版为 vue3
   "create-uniapp-view.template": "vue3",
@@ -51,5 +52,15 @@
   // uniapp 创建视图时，样式使用 scss
   "create-uniapp-view.style": "scss",
   // uniapp 创建视图时，样式是否添加 scoped
-  "create-uniapp-view.scoped": false
+  "create-uniapp-view.scoped": false,
+  // 让 SCSS IntelliSense 识别别名
+  "scss-intellisense.maps": {
+    "@/": "${workspaceRoot}/src/"
+  },
+  // Path Intellisense 识别别名
+  "path-intellisense.mappings": {
+    "@": "${workspaceRoot}/src"
+  },
+  // 启用 SCSS 导入跳转
+  "scss-intellisense.enableAutoImport": true
 }

@@ -95,6 +95,7 @@ const onOrderDelete = async (orderId: string) => {
 
 // 订单支付
 const onOrderPay = async (orderId: string) => {
+  // #ifdef MP-WEIXIN
   // 通过环境变量区分开发环境
   if (import.meta.env.DEV) {
     // 开发环境：模拟支付，修改订单状态为已支付
@@ -104,6 +105,8 @@ const onOrderPay = async (orderId: string) => {
     const res = await getPayWxPayMiniPayAPI({ orderId })
     await wx.requestPayment(res.result)
   }
+  // #endif
+
   // 关闭当前页，再跳转支付结果页
   uni.redirectTo({ url: `/pagesOrder/payment/payment?id=${orderId}` })
 }

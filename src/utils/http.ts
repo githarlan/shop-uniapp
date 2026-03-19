@@ -12,9 +12,13 @@ import { useMemberStore } from '@/stores'
 //   ? 'http://localhost:6060/api'
 //   : 'https://tian.ntotl.cn/api'
 
+// const baseURL = import.meta.env.DEV
+//   ? 'https://pcapi-xiaotuxian-front-devtest.itheima.net'
+//   : 'https://tian.ntotl.cn/api'
+
 const baseURL = import.meta.env.DEV
   ? 'https://pcapi-xiaotuxian-front-devtest.itheima.net'
-  : 'https://tian.ntotl.cn/api'
+  : 'https://pcapi-xiaotuxian-front-devtest.itheima.net'
 
 // 添加拦截器
 const httpInterceptor = {

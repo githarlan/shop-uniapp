@@ -45,9 +45,16 @@ onLoad(() => {
   getHotRecommendData()
 })
 
+// 获取安全的图片URL（HTTP自动转HTTPS）
+const getSafeImageUrl = (url: string) => {
+  if (url.startsWith('http://')) {
+    return url.replace('http://', 'https://')
+  }
+  return url
+}
+
 // 滚动触底
 const onScrolltolower = async () => {
-  console.log(activeIndex.value)
   // 获取当前选项
   const currsubTypes = subTypes.value[activeIndex.value]
   // 分页条件
@@ -78,7 +85,7 @@ const onScrolltolower = async () => {
   <view class="viewport">
     <!-- 推荐封面图 -->
     <view class="cover">
-      <image :src="bannerPicture"></image>
+      <image :src="getSafeImageUrl(bannerPicture)"></image>
     </view>
     <!-- 推荐选项 -->
     <view class="tabs">
