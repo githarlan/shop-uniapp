@@ -2,68 +2,8 @@ import { defineConfig } from 'vite'
 import path from 'path'
 import uni from '@dcloudio/vite-plugin-uni'
 import viteCompression from 'vite-plugin-compression'
-import fs from 'fs-extra'
 
 const isH5 = process.env.UNI_PLATFORM === 'h5'
-
-// 自定义插件：移动 JS + 对应的 .gz/.br 压缩文件到 js/ 目录
-const moveJsAndCompressedFilesPlugin = () => ({
-  name: 'move-js-and-compressed-files',
-  closeBundle: async () => {
-    if (!isH5) return // 仅 H5 端执行
-
-    const h5Dir = path.resolve(__dirname, 'dist/build/h5')
-    const jsDir = path.resolve(h5Dir, 'js')
-    await fs.ensureDir(jsDir) // 确保 js 目录存在
-
-    // 1. 定义需要移动的文件后缀（JS + 压缩包）
-    const targetExts = ['.js', '.js.gz', '.js.br']
-
-    // 2. 遍历根目录文件，移动目标文件
-    const files = await fs.readdir(h5Dir)
-    for (const file of files) {
-      // 过滤出 JS 及对应的压缩文件
-      const fileExt = path.extname(file)
-      if (
-        targetExts.includes(fileExt) ||
-        (fileExt === '.gz' && file.includes('.js.')) ||
-        (fileExt === '.br' && file.includes('.js.'))
-      ) {
-        const oldPath = path.resolve(h5Dir, file)
-        const newPath = path.resolve(jsDir, file)
-
-        // 移动文件（覆盖已存在的）
-        await fs.move(oldPath, newPath, { overwrite: true })
-      }
-    }
-
-    // 3. 修正 index.html 中的 JS 引用（包括压缩文件）
-    const htmlPath = path.resolve(h5Dir, 'index.html')
-    if (await fs.pathExists(htmlPath)) {
-      let html = await fs.readFile(htmlPath, 'utf8')
-
-      // 替换普通 JS 引用：src="xxx.js" → src="js/xxx.js"
-      html = html.replace(/src="([^"]+\.js)"/g, (match, src) => {
-        if (!src.startsWith('js/')) return `src="js/${src}"`
-        return match
-      })
-
-      // 替换压缩 JS 引用（如果有）：href="xxx.js.gz" → href="js/xxx.js.gz"
-      html = html.replace(/href="([^"]+\.js\.gz)"/g, (match, href) => {
-        if (!href.startsWith('js/')) return `href="js/${href}"`
-        return match
-      })
-
-      // 替换 brotli 压缩引用（如果有）：href="xxx.js.br" → href="js/xxx.js.br"
-      html = html.replace(/href="([^"]+\.js\.br)"/g, (match, href) => {
-        if (!href.startsWith('js/')) return `href="js/${href}"`
-        return match
-      })
-
-      await fs.writeFile(htmlPath, html, 'utf8')
-    }
-  }
-})
 
 export default defineConfig({
   plugins: [
@@ -82,9 +22,7 @@ export default defineConfig({
         threshold: 10240,
         ext: '.br',
         deleteOriginFile: false
-      }),
-    // 关键：添加移动 JS + 压缩文件的插件
-    isH5 && moveJsAndCompressedFilesPlugin()
+      })
   ].filter(Boolean),
 
   resolve: {
@@ -123,9 +61,5 @@ export default defineConfig({
         }
       }
     }
-  },
-
-  optimizeDeps: {
-    include: ['vue', 'pinia', '@dcloudio/uni-app', '@dcloudio/uni-components']
   }
 })

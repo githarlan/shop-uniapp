@@ -348,6 +348,10 @@ page {
   .preview {
     height: 750rpx;
     position: relative;
+    uni-image {
+      width: 100%;
+      height: 100%;
+    }
     .indicator {
       height: 40rpx;
       padding: 0 24rpx;

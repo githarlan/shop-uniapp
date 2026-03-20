@@ -515,4 +515,8 @@ const onScrolltolower = () => {
 .toolbar-height {
   height: 100rpx;
 }
+
+.navigator-wrap {
+  display: flex;
+}
 </style>

@@ -8,6 +8,10 @@
 
   .navigator-item,
   .category-item {
+    display: flex;
+    justify-content: center;
+    flex-direction: column;
+    align-items: center;
     width: 150rpx;
     box-sizing: border-box;
     :deep(a) {

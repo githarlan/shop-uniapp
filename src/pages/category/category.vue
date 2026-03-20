@@ -3,7 +3,7 @@ import { getCategoryTopAPI } from '@/api/category/category'
 import { getHomeBannerAPI } from '@/api/home/home'
 import type { CategoryTopItem } from '@/types/category/category'
 import type { BannerItem } from '@/types/home/home'
-import { onLoad } from '@dcloudio/uni-app'
+import { onLoad, onShow } from '@dcloudio/uni-app'
 import { computed, ref } from 'vue'
 import PageSkeleton from '@/pages/category/components/PageSkeleton.vue'
 
@@ -24,10 +24,36 @@ const getCategoryTopData = async () => {
 
 // 是否数据加载完毕
 const isFinish = ref(false)
-// 页面加载
+// 是否已加载数据
+const hasLoadedData = ref(false)
+
+// 页面加载 - 只加载一次数据
 onLoad(async () => {
-  await Promise.all([getBannerData(), getCategoryTopData()])
+  if (!hasLoadedData.value) {
+    await Promise.all([getBannerData(), getCategoryTopData()])
+    hasLoadedData.value = true
+  }
+
   isFinish.value = true
+})
+
+// 页面显示 - 每次切换都处理参数
+onShow(() => {
+  // 从全局存储获取分类ID
+  const categoryId = uni.getStorageSync('selectedCategoryId')
+
+  if (categoryId) {
+    const index = categoryList.value.findIndex(item => item.id === categoryId)
+
+    if (index !== -1) {
+      activeIndex.value = index
+
+      // 清除存储，避免下次进入时重复使用
+      uni.removeStorageSync('selectedCategoryId')
+    } else {
+      console.log('未找到匹配的分类ID')
+    }
+  }
 })
 
 // 提取当前二级分类数据

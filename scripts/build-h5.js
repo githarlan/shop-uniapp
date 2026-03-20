@@ -62,16 +62,16 @@ console.log('📁 步骤 3: 组织构建文件')
 const h5Dir = path.resolve(__dirname, '../dist/build/h5')
 const jsDir = path.join(h5Dir, 'js')
 
-// 确保 js 目录存在
+// 确保 js 目录存在，如果不存在则创建
 if (!fs.existsSync(jsDir)) {
-  console.log('⚠️ JS 目录不存在，跳过文件移动')
-  process.exit(0)
+  console.log('📁 JS 目录不存在，正在创建...')
+  fs.mkdirSync(jsDir, { recursive: true })
+  console.log('✅ JS 目录创建完成')
 }
 
 // 移动 .js.gz 和 .js.br 文件到 js 目录
 try {
   const files = fs.readdirSync(h5Dir)
-  let movedCount = 0
 
   files.forEach(file => {
     if (file.endsWith('.js.gz') || file.endsWith('.js.br')) {
@@ -80,15 +80,11 @@ try {
 
       try {
         fs.renameSync(oldPath, newPath)
-        movedCount++
-        console.log(`📦 移动: ${file} -> js/${file}`)
       } catch (error) {
         console.error(`❌ 移动 ${file} 失败:`, error.message)
       }
     }
   })
-
-  console.log(`✅ 已移动 ${movedCount} 个压缩文件到 js 目录`)
 } catch (error) {
   console.error('❌ 移动压缩文件失败:', error.message)
 }
@@ -97,7 +93,6 @@ try {
 console.log('🔧 步骤 4: 修正 CSS 引用路径')
 try {
   const jsFiles = fs.readdirSync(jsDir)
-  let fixedCount = 0
 
   jsFiles.forEach(jsFile => {
     if (jsFile.endsWith('.js')) {
@@ -112,7 +107,7 @@ try {
 
         if (jsContent !== originalContent) {
           fs.writeFileSync(jsFilePath, jsContent, 'utf8')
-          fixedCount++
+
           console.log(`✅ 修正: ${jsFile} 中的 CSS 路径`)
         }
       } catch (error) {
@@ -120,15 +115,6 @@ try {
       }
     }
   })
-
-  console.log(`✅ 已修正 ${fixedCount} 个 JS 文件中的 CSS 引用路径`)
 } catch (error) {
   console.error('❌ 修正 CSS 引用路径失败:', error.message)
 }
-
-console.log('🎉 H5 构建流程完成！')
-console.log('📁 文件结构:')
-console.log('   - JS 文件: dist/build/h5/js/')
-console.log('   - CSS 文件: dist/build/h5/css/')
-console.log('   - 图片资源: dist/build/h5/static/images/')
-console.log('   - 字体资源: dist/build/h5/static/fonts/')

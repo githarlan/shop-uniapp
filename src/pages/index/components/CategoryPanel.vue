@@ -23,16 +23,27 @@ const getSafeImageUrl = (url: string) => {
 defineProps<{
   list: CategoryItem[]
 }>()
+
+// 点击分类处理
+const handleCategoryClick = (item: CategoryItem) => {
+  console.log('点击分类:', item.name, 'ID:', item.id)
+
+  // 使用全局存储传递分类ID
+  uni.setStorageSync('selectedCategoryId', item.id)
+
+  uni.switchTab({
+    url: '/pages/category/category'
+  })
+}
 </script>
 
 <template>
   <view class="category">
-    <navigator
+    <view
       class="navigator-item"
-      hover-class="none"
-      url="/pages/index/index"
       v-for="item in list"
       :key="item.id"
+      @tap="handleCategoryClick(item)"
     >
       <image
         class="icon"
@@ -41,7 +52,7 @@ defineProps<{
         @load="onImageLoad"
       ></image>
       <text class="text">{{ item.name }}</text>
-    </navigator>
+    </view>
   </view>
 </template>
 
