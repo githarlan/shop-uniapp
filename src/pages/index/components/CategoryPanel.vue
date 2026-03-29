@@ -26,14 +26,18 @@ defineProps<{
 
 // 点击分类处理
 const handleCategoryClick = (item: CategoryItem) => {
+  console.log('=== 点击分类事件开始 ===')
   console.log('点击分类:', item.name, 'ID:', item.id)
 
-  // 使用全局存储传递分类ID
+  // 使用存储方式，确保分类ID能被正确传递
   uni.setStorageSync('selectedCategoryId', item.id)
+  console.log('存储分类ID:', item.id)
 
   uni.switchTab({
     url: '/pages/category/category'
   })
+
+  console.log('=== 点击分类事件结束 ===')
 }
 </script>
 
