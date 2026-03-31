@@ -1,6 +1,15 @@
 <script setup lang="ts">
 // 获取屏幕边界到安全区域
 const { safeAreaInsets } = uni.getSystemInfoSync()
+
+// 跳转搜索页
+const toSearch = () => {
+  uni.showToast({
+    title: '搜索接口暂不可用，请预览其他功能',
+    icon: 'none',
+    duration: 2000
+  })
+}
 </script>
 
 <template>
@@ -11,7 +20,7 @@ const { safeAreaInsets } = uni.getSystemInfoSync()
       <text class="logo-text">新鲜 · 亲民 · 快捷</text>
     </view>
     <!-- 搜索条 -->
-    <view class="search">
+    <view class="search" @tap="toSearch">
       <text class="icon-search">搜索商品</text>
       <text class="icon-scan"></text>
     </view>

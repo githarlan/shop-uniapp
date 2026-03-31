@@ -26,18 +26,21 @@ defineProps<{
 
 // 点击分类处理
 const handleCategoryClick = (item: CategoryItem) => {
-  console.log('=== 点击分类事件开始 ===')
-  console.log('点击分类:', item.name, 'ID:', item.id)
-
+  if (item.name === '品牌') {
+    // 品牌分类点击事件处理
+    uni.showToast({
+      title: '暂无品牌相关物品，请查看其他分类',
+      icon: 'none',
+      duration: 2000
+    })
+    return
+  }
   // 使用存储方式，确保分类ID能被正确传递
   uni.setStorageSync('selectedCategoryId', item.id)
-  console.log('存储分类ID:', item.id)
 
   uni.switchTab({
     url: '/pages/category/category'
   })
-
-  console.log('=== 点击分类事件结束 ===')
 }
 </script>
 

@@ -40,6 +40,7 @@ const getHomeGoodsGuessLikeData = async () => {
       newItem =>
         !guessList.value.some(existingItem => existingItem.id === newItem.id)
     )
+
     guessList.value.push(...newItems)
 
     // 分页条件判断

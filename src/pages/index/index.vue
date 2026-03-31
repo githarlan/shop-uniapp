@@ -28,6 +28,9 @@ const getHomeBannerData = async () => {
 
 const getHomeCategoryData = async () => {
   const res = await getHomeCategoryAPI()
+  res.result.map(item => {
+    item.name = item.name.replace('锦鲤', '美食')
+  })
   categoryList.value = res.result
 }
 

@@ -27,24 +27,30 @@ const query = defineProps<{
 
 // 获取商品详情信息
 const goods = ref<GoodsResult>()
+const loading = ref(true)
 const getGoodsByIdData = async () => {
-  const res = await getGoodsByIdAPI(query.id)
-  goods.value = res.result
-  // SKU组件所需格式
-  localdata.value = {
-    _id: res.result.id,
-    name: res.result.name,
-    goods_thumb: res.result.mainPictures[0],
-    spec_list: res.result.specs.map(v => ({ name: v.name, list: v.values })),
-    sku_list: res.result.skus.map(v => ({
-      _id: v.id,
-      goods_id: res.result.id,
-      goods_name: res.result.name,
-      image: v.picture,
-      price: v.price * 100, // 注意：需要乘以 100
-      stock: v.inventory,
-      sku_name_arr: v.specs.map(vv => vv.valueName)
-    }))
+  loading.value = true
+  try {
+    const res = await getGoodsByIdAPI(query.id)
+    goods.value = res.result
+    // SKU组件所需格式
+    localdata.value = {
+      _id: res.result.id,
+      name: res.result.name,
+      goods_thumb: res.result.mainPictures[0],
+      spec_list: res.result.specs.map(v => ({ name: v.name, list: v.values })),
+      sku_list: res.result.skus.map(v => ({
+        _id: v.id,
+        goods_id: res.result.id,
+        goods_name: res.result.name,
+        image: v.picture,
+        price: v.price * 100, // 注意：需要乘以 100
+        stock: v.inventory,
+        sku_name_arr: v.specs.map(vv => vv.valueName)
+      }))
+    }
+  } finally {
+    loading.value = false
   }
 }
 
@@ -158,6 +164,12 @@ const onAddressSelect = (address: AddressItem) => {
     @add-cart="onAddCart"
     @buy-now="onBuyNow"
   />
+
+  <!-- 加载中状态 -->
+  <view v-if="loading" class="loading-container">
+    <view class="loading-spinner"></view>
+    <text class="loading-text">加载中...</text>
+  </view>
 
   <scroll-view scroll-y class="viewport">
     <!-- 基本信息 -->
@@ -554,6 +566,45 @@ page {
       display: block;
       font-size: 34rpx;
     }
+  }
+}
+
+/* 加载中状态 */
+.loading-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  background-color: rgb(0 0 0 / 50%);
+  z-index: 9999;
+}
+
+.loading-spinner {
+  width: 60rpx;
+  height: 60rpx;
+  border: 4rpx solid #8a8a8a;
+  border-top: 4rpx solid #ffffff;
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin-bottom: 20rpx;
+}
+
+.loading-text {
+  font-size: 28rpx;
+  color: #fff;
+}
+
+@keyframes spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
   }
 }
 </style>
