@@ -23,8 +23,6 @@ const getHomeGoodsGuessLikeData = async () => {
   }
 
   // 设置请求锁
-  loading.value = true
-
   try {
     const res = await getHomeGoodsGuessLikeAPI(pageParams)
 
