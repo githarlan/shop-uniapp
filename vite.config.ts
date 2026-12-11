@@ -25,6 +25,10 @@ export default defineConfig({
       })
   ].filter(Boolean),
 
+  server: {
+    port: 3600
+  },
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, 'src')
