@@ -1,6 +1,8 @@
 // src/composables/index.ts
 
 import type { XtxGuessInstance } from '@/types/components'
+import { abortPageRequests, getCurrentPageToken } from '@/utils/http'
+import { onUnload } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 
 /**
@@ -17,4 +19,13 @@ export const useGuessList = () => {
 
   // 返回 ref 和事件处理函数
   return { guessRef, onScrolltolower }
+}
+
+/**
+ * 页面卸载时取消该页面进行中的请求，避免卸载后继续 setData
+ */
+export const useRequestAbort = () => {
+  onUnload(() => {
+    abortPageRequests(getCurrentPageToken())
+  })
 }

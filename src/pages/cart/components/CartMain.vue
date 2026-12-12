@@ -11,6 +11,7 @@ import type { InputNumberBoxEvent } from '@/components/vk-data-input-number-box/
 import type { CartItem } from '@/types/cart/cart'
 import { onShow } from '@dcloudio/uni-app'
 import { ref, computed } from 'vue'
+import { getImageUrl } from '@/utils/image'
 
 // 获取会员Store
 const memberStore = useMemberStore()
@@ -18,8 +19,12 @@ const memberStore = useMemberStore()
 // 获取购物车数据
 const cartList = ref<CartItem[]>([])
 const getMemberCartData = async () => {
-  const res = await getMemberCartAPI()
-  cartList.value = res.result
+  try {
+    const res = await getMemberCartAPI()
+    cartList.value = res.result
+  } catch (error: any) {
+    if (!error?.__aborted) console.error('获取购物车失败:', error)
+  }
 }
 
 // 初始化调用: 页面显示触发
@@ -147,7 +152,8 @@ const onScrolltolower = () => {
                 <image
                   mode="aspectFill"
                   class="picture"
-                  :src="item?.picture"
+                  lazy-load
+                  :src="getImageUrl(item?.picture, 170)"
                 ></image>
                 <view class="meta">
                   <view class="name ellipsis">{{ item?.name }}</view>

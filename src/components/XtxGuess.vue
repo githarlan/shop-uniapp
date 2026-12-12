@@ -2,6 +2,7 @@
 import { getHomeGoodsGuessLikeAPI } from '@/api/home/home'
 import type { PageParams } from '@/types/common/global'
 import type { GuessItem } from '@/types/home/home'
+import { getImageUrl } from '@/utils/image'
 import { onMounted, ref } from 'vue'
 
 // 分页参数
@@ -48,7 +49,9 @@ const getHomeGoodsGuessLikeData = async () => {
       // 页码累加（在下次请求前）
       pageParams.page++
     }
-  } catch (error) {
+  } catch (error: any) {
+    // 页面卸载取消请求，不提示
+    if (error?.__aborted) return
     console.error('获取猜你喜欢数据失败:', error)
     uni.showToast({ icon: 'none', title: '加载失败' })
   } finally {
@@ -85,7 +88,12 @@ defineExpose({
       :key="item.id"
       :url="`/pages/goods/goods?id=${item.id}`"
     >
-      <image class="image" mode="aspectFill" :src="item.picture"></image>
+      <image
+        class="image"
+        mode="aspectFill"
+        lazy-load
+        :src="getImageUrl(item.picture, 304)"
+      ></image>
       <view class="name"> {{ item.name }} </view>
       <view class="price">
         <text class="small">¥</text>

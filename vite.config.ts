@@ -35,7 +35,8 @@ export default defineConfig({
     }
   },
 
-  base: './',
+  // history 路由必须用绝对路径，否则深链接刷新时静态资源会拼到错误目录
+  base: '/',
 
   build: {
     sourcemap: process.env.NODE_ENV === 'development',

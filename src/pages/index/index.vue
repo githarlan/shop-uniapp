@@ -15,6 +15,10 @@ import HotPanel from './components/HotPanel.vue'
 import { onLoad } from '@dcloudio/uni-app'
 import { ref } from 'vue'
 import { getSearchAPI } from '@/api/search/search'
+import { useRequestAbort } from '@/composables'
+
+// 页面卸载时取消未完成的请求
+useRequestAbort()
 
 const bannerList = ref<BannerItem[]>([])
 const categoryList = ref<CategoryItem[]>([])
@@ -71,12 +75,18 @@ const getSearchData = async () => {
 
 onLoad(async () => {
   isLoading.value = true
-  await Promise.all([
-    getHomeBannerData(),
-    getHomeCategoryData(),
-    getHomeHotData()
-  ])
-  isLoading.value = false
+  try {
+    await Promise.all([
+      getHomeBannerData(),
+      getHomeCategoryData(),
+      getHomeHotData()
+    ])
+  } catch (error: any) {
+    // 页面卸载时会取消请求，这里只忽略取消错误
+    if (!error?.__aborted) console.error('首页数据加载失败:', error)
+  } finally {
+    isLoading.value = false
+  }
   // getSearchData()
 })
 </script>

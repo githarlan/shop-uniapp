@@ -2,6 +2,10 @@
 import { ref } from 'vue'
 // 导入列表组件
 import OrderList from './components/OrderList.vue'
+import { useRequestAbort } from '@/composables'
+
+// 页面卸载时取消未完成的请求
+useRequestAbort()
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()

@@ -13,6 +13,11 @@ import type {
 import { postMemberCartAPI } from '@/api/cart/cart'
 import type { AddressItem } from '@/types/address/address'
 import { useAddressStore } from '@/stores/modules/address'
+import { getImageUrl } from '@/utils/image'
+import { useRequestAbort } from '@/composables'
+
+// 页面卸载时取消未完成的请求
+useRequestAbort()
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
@@ -49,6 +54,8 @@ const getGoodsByIdData = async () => {
         sku_name_arr: v.specs.map(vv => vv.valueName)
       }))
     }
+  } catch (error: any) {
+    if (!error?.__aborted) console.error('获取商品详情失败:', error)
   } finally {
     loading.value = false
   }
@@ -178,7 +185,11 @@ const onAddressSelect = (address: AddressItem) => {
       <view class="preview">
         <swiper @change="onChange" circular>
           <swiper-item v-for="item in goods?.mainPictures" :key="item">
-            <image @tap="onTapImage(item)" mode="aspectFill" :src="item" />
+            <image
+              @tap="onTapImage(item)"
+              mode="aspectFill"
+              :src="getImageUrl(item, 750)"
+            />
           </swiper-item>
         </swiper>
         <view class="indicator">
@@ -234,10 +245,12 @@ const onAddressSelect = (address: AddressItem) => {
         </view>
         <!-- 图片详情 -->
         <image
+          class="picture"
           v-for="item in goods?.details.pictures"
           :key="item"
           mode="widthFix"
-          :src="item"
+          lazy-load
+          :src="getImageUrl(item, 750)"
         ></image>
       </view>
     </view>
@@ -255,7 +268,12 @@ const onAddressSelect = (address: AddressItem) => {
           hover-class="none"
           :url="`/pages/goods/goods?id=${item.id}`"
         >
-          <image class="image" mode="aspectFill" :src="item.picture"></image>
+          <image
+            class="image"
+            mode="aspectFill"
+            lazy-load
+            :src="getImageUrl(item.picture, 345)"
+          ></image>
           <view class="name ellipsis">{{ item.name }}</view>
           <view class="price">
             <text class="symbol">¥</text>
@@ -455,6 +473,10 @@ page {
   padding-left: 20rpx;
   .content {
     margin-left: -20rpx;
+    .picture {
+      display: block;
+      width: 100%;
+    }
   }
   .properties {
     padding: 0 20rpx;

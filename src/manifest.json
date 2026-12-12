@@ -52,10 +52,12 @@
   /* h5特有相关 */
   "h5": {
     "router": {
-      "base": "./",
-      "mode": "hash"
+      // history 模式：去掉 URL 中的 #，需服务端配置 index.html 回退
+      "base": "/",
+      "mode": "history"
     },
-    "publicPath": "./",
+    // history 模式下必须使用绝对路径，否则深链接刷新会找不到静态资源
+    "publicPath": "/",
     "staticDirectory": "", // 清空静态资源目录，适配 Vite 配置
     "optimization": {
       "treeShaking": {

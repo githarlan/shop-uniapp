@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import type { BannerItem } from '@/types/home/home'
+import { getImageUrl } from '@/utils/image'
 
 const activeIndex = ref(0)
 
@@ -49,7 +50,7 @@ defineProps<{
           <image
             mode="aspectFill"
             class="image"
-            :src="getSafeImageUrl(item.imgUrl)"
+            :src="getImageUrl(getSafeImageUrl(item.imgUrl), 750)"
             @error="onImageError"
             @load="onImageLoad"
           ></image>

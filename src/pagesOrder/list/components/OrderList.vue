@@ -10,6 +10,7 @@ import type { OrderItem } from '@/types/order/order'
 import type { OrderListParams } from '@/types/order/order'
 import { onMounted, ref } from 'vue'
 import { getPayMockAPI, getPayWxPayMiniPayAPI } from '@/api/pay/pay'
+import { getImageUrl } from '@/utils/image'
 
 // 获取屏幕边界到安全区域距离
 const { safeAreaInsets } = uni.getSystemInfoSync()
@@ -55,7 +56,8 @@ const getMemberOrderData = async () => {
 
     // 判断是否还有更多数据
     finished.value = res.result.items.length < queryParams.value.pageSize
-  } catch (error) {
+  } catch (error: any) {
+    if (error?.__aborted) return
     console.error('获取订单列表失败:', error)
     uni.showToast({ title: '获取订单列表失败', icon: 'none' })
   } finally {
@@ -162,7 +164,11 @@ onMounted(() => {
         hover-class="none"
       >
         <view class="cover">
-          <image mode="aspectFit" :src="item.image"></image>
+          <image
+            mode="aspectFit"
+            lazy-load
+            :src="getImageUrl(item.image, 160)"
+          ></image>
         </view>
         <view class="meta">
           <view class="name ellipsis">{{ item.name }}</view>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { HotItem } from '@/types/home/home'
+import { getImageUrl } from '@/utils/image'
 
 // 定义 props 接收数据
 defineProps<{
@@ -25,7 +26,8 @@ defineProps<{
           :key="src"
           class="image"
           mode="aspectFit"
-          :src="src"
+          lazy-load
+          :src="getImageUrl(src, 150)"
         ></image>
       </navigator>
     </view>

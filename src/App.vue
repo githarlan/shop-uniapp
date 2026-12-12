@@ -1,7 +1,32 @@
 <script setup lang="ts">
 import { onLaunch, onShow, onHide } from '@dcloudio/uni-app'
 
+// #ifdef H5
+// H5 端把各页面标题拼成「页面名称 - 天天佳惠」
+const lockH5Title = () => {
+  const brand = '天天佳惠'
+  const suffix = ` - ${brand}`
+  const applySuffix = () => {
+    const raw = document.title
+    const base = raw.endsWith(suffix) ? raw.slice(0, -suffix.length) : raw
+    const next = base && base !== brand ? `${base}${suffix}` : brand
+    if (document.title !== next) document.title = next
+  }
+  applySuffix()
+  const titleEl = document.querySelector('title')
+  if (!titleEl) return
+  new MutationObserver(applySuffix).observe(titleEl, {
+    childList: true,
+    characterData: true,
+    subtree: true
+  })
+}
+// #endif
+
 onLaunch(() => {
+  // #ifdef H5
+  lockH5Title()
+  // #endif
   console.log('App Launch')
 })
 onShow(() => {

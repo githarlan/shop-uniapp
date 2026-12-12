@@ -85,7 +85,7 @@ const onScrolltolower = async () => {
   <view class="viewport">
     <!-- 推荐封面图 -->
     <view class="cover">
-      <image :src="getSafeImageUrl(bannerPicture)"></image>
+      <image :src="getSafeImageUrl(bannerPicture)" mode="widthFix"></image>
     </view>
     <!-- 推荐选项 -->
     <view class="tabs">
@@ -150,6 +150,11 @@ page {
   position: absolute;
   left: 0;
   top: 0;
+  image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
 }
 .scroll-view {
   flex: 1;
